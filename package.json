@@ -9,6 +9,7 @@
   },
   "scripts": {
     "etl": "pnpm --filter @elite-retail/api etl",
+    "etl:vercel": "pnpm --filter @elite-retail/api etl:vercel",
     "dev": "pnpm --parallel --filter @elite-retail/api --filter @elite-retail/web dev",
     "dev:api": "pnpm --filter @elite-retail/api dev",
     "dev:web": "pnpm --filter @elite-retail/web dev",

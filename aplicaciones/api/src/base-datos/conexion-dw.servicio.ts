@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { DatabaseSync } from 'node:sqlite';
@@ -41,11 +42,18 @@ CREATE TABLE IF NOT EXISTS cubo_productos_ventas (
   unidades_vendidas INTEGER NOT NULL,
   ingresos_totales REAL NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS cubo_distribucion_cantidad (
+  cantidad INTEGER PRIMARY KEY,
+  transacciones INTEGER NOT NULL
+);
 `;
 
 /**
  * Servicio singleton de conexión optimizada al Data Warehouse SQLite de Elite Retail.
- * Soporta tanto consultas analíticas sub-50ms como escritura transaccional atómica del E-commerce.
+ * - En local usa `datos/dw_elite_retail.sqlite` (o la base compacta si no se ejecutó el ETL completo).
+ * - En Vercel (entorno serverless de solo lectura) copia automáticamente `datos/dw_vercel.sqlite`
+ *   a `/tmp/dw_elite_retail.sqlite` para permitir lecturas rápidas y escrituras vivas de demo.
  */
 @Injectable()
 export class ConexionDwServicio implements OnModuleDestroy {
@@ -54,7 +62,7 @@ export class ConexionDwServicio implements OnModuleDestroy {
   private versionDatos = 1;
 
   constructor() {
-    this.rutaArchivo = this.resolverRutaSqlite();
+    this.rutaArchivo = this.prepararRutaEditable(this.resolverRutaSqlite());
     this.db = new DatabaseSync(this.rutaArchivo);
     this.db.exec(PRAGMAS_RENDIMIENTO_LECTURA);
     this.inicializarTablasOperativas();
@@ -65,30 +73,64 @@ export class ConexionDwServicio implements OnModuleDestroy {
     if (desdeEnv && fs.existsSync(desdeEnv)) {
       return desdeEnv;
     }
+
+    // Referencia directa para que el trazador de archivos de Vercel incluya dw_vercel.sqlite
+    const rutaCompactaLocal = path.resolve(__dirname, '..', '..', 'datos', 'dw_vercel.sqlite');
+
     const candidatos = [
+      // Prioridad en Vercel: base compacta embebida del servicio api
+      ...(process.env.VERCEL ? [rutaCompactaLocal, path.resolve(process.cwd(), 'datos', 'dw_vercel.sqlite')] : []),
+      // Prioridad en local: DW completo generado por pnpm etl
       path.resolve(process.cwd(), 'datos', 'dw_elite_retail.sqlite'),
       path.resolve(process.cwd(), '..', 'datos', 'dw_elite_retail.sqlite'),
       path.resolve(process.cwd(), '../..', 'datos', 'dw_elite_retail.sqlite'),
+      // Fallback: base compacta embebida (permite correr tras clonar sin esperar ETL)
+      rutaCompactaLocal,
+      path.resolve(process.cwd(), 'datos', 'dw_vercel.sqlite'),
+      path.resolve(process.cwd(), 'aplicaciones', 'api', 'datos', 'dw_vercel.sqlite'),
     ];
+
     for (const ruta of candidatos) {
       if (fs.existsSync(ruta)) {
         return ruta;
       }
     }
     throw new Error(
-      'No se encontró datos/dw_elite_retail.sqlite. Ejecuta primero "pnpm etl" desde la raíz del proyecto.'
+      'No se encontró el archivo SQLite del Data Warehouse. Ejecuta "pnpm etl" desde la raíz del proyecto.'
     );
+  }
+
+  private prepararRutaEditable(rutaOrigen: string): string {
+    if (!process.env.VERCEL) {
+      return rutaOrigen;
+    }
+    const rutaTmp = path.join(os.tmpdir(), 'dw_elite_retail.sqlite');
+    if (!fs.existsSync(rutaTmp)) {
+      fs.copyFileSync(rutaOrigen, rutaTmp);
+    }
+    return rutaTmp;
   }
 
   private inicializarTablasOperativas(): void {
     this.db.exec(DDL_TABLAS_ECOMMERCE);
-    const conteo = this.consultarUno<{ n: number }>('SELECT COUNT(*) AS n FROM cubo_productos_ventas');
-    if (!conteo || conteo.n === 0) {
+
+    const conteoProd = this.consultarUno<{ n: number }>('SELECT COUNT(*) AS n FROM cubo_productos_ventas');
+    if (!conteoProd || conteoProd.n === 0) {
       this.db.exec(`
         INSERT OR REPLACE INTO cubo_productos_ventas (producto_id, unidades_vendidas, ingresos_totales)
         SELECT producto_id, COALESCE(SUM(cantidad), 0), ROUND(COALESCE(SUM(ingresos_brutos), 0), 2)
         FROM hechos_ventas
         GROUP BY producto_id;
+      `);
+    }
+
+    const conteoDist = this.consultarUno<{ n: number }>('SELECT COUNT(*) AS n FROM cubo_distribucion_cantidad');
+    if (!conteoDist || conteoDist.n === 0) {
+      this.db.exec(`
+        INSERT OR REPLACE INTO cubo_distribucion_cantidad (cantidad, transacciones)
+        SELECT cantidad, COUNT(*) AS transacciones
+        FROM hechos_ventas
+        GROUP BY cantidad;
       `);
     }
   }

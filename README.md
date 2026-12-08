@@ -261,7 +261,23 @@ Elite-Retail-SOPORTE/
 
 ---
 
-## 8. Documentación del Proyecto
+## 8. Despliegue 100% en Vercel (Sin Base de Datos Externa)
+
+El repositorio incluye [vercel.json](vercel.json) configurado con **Vercel Services** (`api` en `/api/v1/(.*)` y `web` en `/(.*)` con *binding* `API_INTERNAL_URL`) y la base SQLite compacta embebida `aplicaciones/api/datos/dw_vercel.sqlite` (`43.08 MB`), por lo que **no requiere ninguna base de datos externa**:
+
+```powershell
+# Probar ambos servicios juntos con Vercel CLI en local
+vercel dev --local
+
+# Regenerar la base compacta de Vercel si ejecutas un nuevo ETL
+pnpm etl:vercel
+```
+
+> **Nota sobre escrituras en Vercel:** al no usar una BD externa, al arrancar en Vercel el backend copia automáticamente `dw_vercel.sqlite` a `/tmp/dw_elite_retail.sqlite` para que el Checkout y la edición de catálogo funcionen en vivo durante la sesión activa (reiniciándose al estado base en un *cold start* o nuevo despliegue).
+
+---
+
+## 9. Documentación del Proyecto
 
 - [docs/Documentacion-final.md](docs/Documentacion-final.md) — Documentación académica completa en Markdown (Fases 1 a 6).
 - [docs/Documentacion-final.docx](docs/Documentacion-final.docx) — Documentación académica lista en Microsoft Word.

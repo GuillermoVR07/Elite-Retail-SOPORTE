@@ -2,8 +2,12 @@
   "name": "@elite-retail/api",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "etl": "tsx src/etl/ejecutar-etl.ts",
+    "etl:vercel": "tsx src/etl/generar-dw-vercel.ts",
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",

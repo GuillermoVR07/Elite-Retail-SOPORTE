@@ -28,11 +28,15 @@ export class AlmacenDatosServicio {
       return fila?.total ?? 0;
     };
 
+    const totalVentasOlap =
+      this.dw.consultarUno<{ total: number }>('SELECT COALESCE(SUM(transacciones), 0) AS total FROM cubo_mensual_olap')
+        ?.total ?? 0;
+
     const tablas: TablaEsquemaDw[] = [
       {
         nombreTabla: 'hechos_ventas',
         tipo: 'Hechos',
-        registros: contar('hechos_ventas'),
+        registros: Math.max(contar('hechos_ventas'), totalVentasOlap),
         descripcion: 'Tabla central de transacciones limpias 2025 con métricas de ingresos, COGS, utilidad y banderas de calidad.',
         llavePrimaria: 'transaccion_id',
         indices: ['idx_hechos_mes_tienda_cat', 'idx_hechos_cliente', 'idx_hechos_producto', 'idx_hechos_pago', 'idx_hechos_fecha'],

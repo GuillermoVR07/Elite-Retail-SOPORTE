@@ -7,10 +7,12 @@ export class SaludControlador {
 
   @Get()
   verificar(): { estado: string; motorDw: string; ventasCargadas: number; marcaTiempo: string } {
-    const conteo = this.dw.consultarUno<{ total: number }>('SELECT COUNT(*) AS total FROM hechos_ventas');
+    const conteo = this.dw.consultarUno<{ total: number }>(
+      'SELECT COALESCE(SUM(transacciones), 0) AS total FROM cubo_mensual_olap'
+    );
     return {
       estado: 'operativo',
-      motorDw: 'SQLite nativo (WAL)',
+      motorDw: process.env.VERCEL ? 'SQLite nativo compacto (Vercel /tmp)' : 'SQLite nativo (WAL)',
       ventasCargadas: conteo?.total ?? 0,
       marcaTiempo: new Date().toISOString(),
     };

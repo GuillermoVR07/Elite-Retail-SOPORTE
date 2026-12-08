@@ -88,9 +88,9 @@ export class EstadisticaServicio {
       resumirVariable('Frecuencia Anual de Compra por Cliente', 'Órdenes', clientesRfm.map((c) => c.frecuencia)),
     ];
 
-    // 2. Distribución de cantidad por transacción (exacta sobre 1,000,000 ventas usando índice/agrupación)
+    // 2. Distribución de cantidad por transacción (exacta sobre 1,000,000 ventas desde cubo preagregado)
     const distCant = this.dw.consultarTodos<{ cantidad: number; tx: number }>(
-      'SELECT cantidad, COUNT(*) AS tx FROM hechos_ventas GROUP BY cantidad ORDER BY cantidad ASC'
+      'SELECT cantidad, transacciones AS tx FROM cubo_distribucion_cantidad ORDER BY cantidad ASC'
     );
     const totalTx = distCant.reduce((acc, f) => acc + f.tx, 0);
     const distribucionCantidad = distCant.map((f) => ({

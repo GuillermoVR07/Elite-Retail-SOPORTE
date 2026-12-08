@@ -25,13 +25,16 @@ coverage/
 test-results/
 playwright-report/
 
-# Base de datos SQLite generada por ETL (>200 MB, supera el límite de 100 MB de GitHub)
-# Se regenera automáticamente ejecutando: pnpm etl
-datos/*.sqlite
-datos/*.sqlite-wal
-datos/*.sqlite-shm
-datos/*.db
-datos/*.db-*
+# Base de datos SQLite completa generada por ETL (>200 MB, supera el límite de 100 MB de GitHub)
+# Se regenera localmente con `pnpm etl`. La versión compacta de Vercel sí se incluye en Git.
+/datos/*.sqlite
+/datos/*.sqlite-wal
+/datos/*.sqlite-shm
+/datos/*.db
+/datos/*.db-*
+aplicaciones/api/datos/*.sqlite-wal
+aplicaciones/api/datos/*.sqlite-shm
+!aplicaciones/api/datos/dw_vercel.sqlite
 
 # Logs locales y estado de scripts de servidor
 .logs-servidor/

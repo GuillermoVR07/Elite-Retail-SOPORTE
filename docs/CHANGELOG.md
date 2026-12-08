@@ -195,3 +195,13 @@ Este archivo registra de forma cronológica, detallada y ordenada **todos los ca
 - Actualizado `aplicaciones/api/src/main.ts` para respetar `process.env.PORT` inyectado por Vercel y `vercel dev`.
 - Actualizado `aplicaciones/web/next.config.ts` para desactivar el proxy local `127.0.0.1:4000` cuando se ejecuta en Vercel (`process.env.VERCEL`), delegando el enrutamiento `/api/v1/(.*)` a `vercel.json`.
 - Actualizado `aplicaciones/web/src/servicios/api-bi.servicio.ts` con `resolverUrlApi()` usando el binding `process.env.API_INTERNAL_URL` en tiempo de ejecución del servidor y rutas relativas `/api/v1` en el navegador.
+
+---
+
+## [2.3.1] — 2026-12-08 — Base de Datos SQLite Compacta Embebida para Despliegue 100% en Vercel (Sin BD Externa)
+
+### Despliegue Serverless en Vercel (`aplicaciones/api`)
+- Creado generador `src/etl/generar-dw-vercel.ts` (`pnpm etl:vercel`) que produce `aplicaciones/api/datos/dw_vercel.sqlite` (**43.08 MB**, debajo del umbral de 50 MB de GitHub y muy por debajo del límite de 250 MB de Vercel Functions) conservando el 100% exacto de cifras, 100,000 clientes, 2,000 productos, 20 tiendas, 100 proveedores, todos los cubos OLAP y el cubo `cubo_distribucion_cantidad` (20 filas).
+- Actualizado `src/base-datos/conexion-dw.servicio.ts`: en Vercel (`VERCEL=1`) copia automáticamente `dw_vercel.sqlite` a `/tmp/dw_elite_retail.sqlite` al inicio en frío para permitir escrituras vivas (Checkout y edición de productos) sin base de datos externa.
+- Actualizados `salud.controlador.ts`, `almacen-datos.servicio.ts`, `estadistica.servicio.ts`, `vercel.json` (`includeFiles: "datos/dw_vercel.sqlite"`) y `.gitignore` (`!aplicaciones/api/datos/dw_vercel.sqlite`).
+- Verificadas las **14/14 pruebas automatizadas** en modo `VERCEL=1` directamente contra `dw_vercel.sqlite`.
