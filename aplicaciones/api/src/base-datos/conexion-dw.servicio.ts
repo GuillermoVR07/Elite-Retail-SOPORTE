@@ -64,7 +64,18 @@ export class ConexionDwServicio implements OnModuleDestroy {
   constructor() {
     this.rutaArchivo = this.prepararRutaEditable(this.resolverRutaSqlite());
     this.db = new DatabaseSync(this.rutaArchivo);
-    this.db.exec(PRAGMAS_RENDIMIENTO_LECTURA);
+    if (process.env.VERCEL) {
+      this.db.exec(`
+        PRAGMA journal_mode = WAL;
+        PRAGMA synchronous = NORMAL;
+        PRAGMA temp_store = MEMORY;
+        PRAGMA cache_size = -16000;
+        PRAGMA mmap_size = 0;
+        PRAGMA foreign_keys = ON;
+      `);
+    } else {
+      this.db.exec(PRAGMAS_RENDIMIENTO_LECTURA);
+    }
     this.inicializarTablasOperativas();
   }
 
@@ -79,7 +90,14 @@ export class ConexionDwServicio implements OnModuleDestroy {
 
     const candidatos = [
       // Prioridad en Vercel: base compacta embebida del servicio api
-      ...(process.env.VERCEL ? [rutaCompactaLocal, path.resolve(process.cwd(), 'datos', 'dw_vercel.sqlite')] : []),
+      ...(process.env.VERCEL
+        ? [
+            rutaCompactaLocal,
+            path.resolve(process.cwd(), 'aplicaciones', 'api', 'datos', 'dw_vercel.sqlite'),
+            path.resolve(process.cwd(), 'datos', 'dw_vercel.sqlite'),
+            path.resolve(__dirname, '..', 'datos', 'dw_vercel.sqlite'),
+          ]
+        : []),
       // Prioridad en local: DW completo generado por pnpm etl
       path.resolve(process.cwd(), 'datos', 'dw_elite_retail.sqlite'),
       path.resolve(process.cwd(), '..', 'datos', 'dw_elite_retail.sqlite'),
@@ -96,7 +114,7 @@ export class ConexionDwServicio implements OnModuleDestroy {
       }
     }
     throw new Error(
-      'No se encontró el archivo SQLite del Data Warehouse. Ejecuta "pnpm etl" desde la raíz del proyecto.'
+      `No se encontró el archivo SQLite del Data Warehouse (cwd=${process.cwd()}, dir=${__dirname}). Ejecuta "pnpm etl" desde la raíz del proyecto.`
     );
   }
 
@@ -105,8 +123,11 @@ export class ConexionDwServicio implements OnModuleDestroy {
       return rutaOrigen;
     }
     const rutaTmp = path.join(os.tmpdir(), 'dw_elite_retail.sqlite');
-    if (!fs.existsSync(rutaTmp)) {
-      fs.copyFileSync(rutaOrigen, rutaTmp);
+    const yaExisteValido = fs.existsSync(rutaTmp) && fs.statSync(rutaTmp).size > 0;
+    if (!yaExisteValido) {
+      const rutaParcial = `${rutaTmp}.${process.pid}.tmp`;
+      fs.copyFileSync(rutaOrigen, rutaParcial);
+      fs.renameSync(rutaParcial, rutaTmp);
     }
     return rutaTmp;
   }

@@ -4,10 +4,10 @@
     "api": {
       "root": "aplicaciones/api",
       "framework": "nestjs",
-      "buildCommand": "pnpm --filter @elite-retail/compartido build && pnpm --filter @elite-retail/api build",
+      "buildCommand": "pnpm --filter @elite-retail/compartido build",
       "functions": {
-        "**/*": {
-          "includeFiles": "datos/dw_vercel.sqlite"
+        "src/main.ts": {
+          "includeFiles": "aplicaciones/api/datos/dw_vercel.sqlite"
         }
       }
     },

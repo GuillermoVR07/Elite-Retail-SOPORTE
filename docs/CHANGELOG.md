@@ -205,3 +205,13 @@ Este archivo registra de forma cronológica, detallada y ordenada **todos los ca
 - Actualizado `src/base-datos/conexion-dw.servicio.ts`: en Vercel (`VERCEL=1`) copia automáticamente `dw_vercel.sqlite` a `/tmp/dw_elite_retail.sqlite` al inicio en frío para permitir escrituras vivas (Checkout y edición de productos) sin base de datos externa.
 - Actualizados `salud.controlador.ts`, `almacen-datos.servicio.ts`, `estadistica.servicio.ts`, `vercel.json` (`includeFiles: "datos/dw_vercel.sqlite"`) y `.gitignore` (`!aplicaciones/api/datos/dw_vercel.sqlite`).
 - Verificadas las **14/14 pruebas automatizadas** en modo `VERCEL=1` directamente contra `dw_vercel.sqlite`.
+
+---
+
+## [2.3.2] — 2026-12-08 — Corrección de Error HTTP 500 en Vercel Services (NestJS Monorepo pnpm + `includeFiles`)
+
+### Corrección de Despliegue Serverless (`vercel.json` y `aplicaciones/api`)
+- **Causa raíz identificada en `@vercel/backends`**: al ejecutar `pnpm --filter @elite-retail/api build` (`nest build`) dentro del `buildCommand` del servicio `api`, Vercel detectaba `dist/main.js` y lo elevaba a la raíz de la Lambda (`/var/task/main.js`), mientras las dependencias de `pnpm` permanecían en `/var/task/aplicaciones/api/node_modules/`, provocando `MODULE_NOT_FOUND` (HTTP 500 en todas las rutas `/api/v1/*`). Además, la clave `functions["**/*"]` con `includeFiles: "datos/dw_vercel.sqlite"` no coincidía con la búsqueda exacta `functions["src/main.ts"]` ni con la raíz del monorepo usada por `@vercel/backends`.
+- Actualizado `vercel.json`: `services.api.buildCommand` ahora compila únicamente `@elite-retail/compartido` para que Vercel empaquete `src/main.ts` con Rolldown preservando la ruta `aplicaciones/api/src/main.cjs` y los shims de `node_modules` del workspace, y `functions["src/main.ts"].includeFiles` apunta explícitamente a `aplicaciones/api/datos/dw_vercel.sqlite`.
+- Endurecido `aplicaciones/api/src/base-datos/conexion-dw.servicio.ts`: copia atómica hacia `/tmp/dw_elite_retail.sqlite` (archivo temporal + `renameSync`), pragmas de memoria ligeros para Vercel Lambda (`cache_size = -16000`, `mmap_size = 0`) y rutas candidatas explícitas para `aplicaciones/api/datos/dw_vercel.sqlite`.
+- Agregado registro explícito de errores de arranque en `aplicaciones/api/src/main.ts` para trazabilidad clara en los Runtime Logs de Vercel.

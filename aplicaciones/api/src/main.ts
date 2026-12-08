@@ -21,4 +21,8 @@ async function iniciarServidor(): Promise<void> {
   console.log(`API Elite Retail escuchando en puerto ${puerto} (/api/v1)`);
 }
 
-iniciarServidor();
+iniciarServidor().catch((error: unknown) => {
+  console.error('Error crítico al iniciar API Elite Retail:', error);
+  process.exitCode = 1;
+  throw error;
+});
