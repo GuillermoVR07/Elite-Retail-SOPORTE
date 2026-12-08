@@ -185,3 +185,13 @@ Este archivo registra de forma cronológica, detallada y ordenada **todos los ca
 
 ### Documentación Operativa
 - Reescrito completamente `README.md` como guía paso a paso 100% para **Windows (PowerShell y `.bat`)**: prerrequisitos (`Git`, `Node.js >= 22`, `pnpm`, `ExecutionPolicy`), comandos `winget` de instalación y verificación, instalación desde cero tras clonar de GitHub (`pnpm install`, build compartido, `pnpm etl`, `pnpm build`), encendido/apagado con scripts inteligentes y manuales, acceso Wi-Fi para móviles con regla de Firewall de Windows, comandos QA y sección de solución de problemas comunes.
+
+---
+
+## [2.3.0] — 2026-12-08 — Configuración Multi-Servicio para Despliegue en Vercel (`vercel.json`)
+
+### Infraestructura y Despliegue (Vercel Services — Beta)
+- Creado `vercel.json` en la raíz del monorepo declarando los servicios `api` (`aplicaciones/api`, NestJS) y `web` (`aplicaciones/web`, Next.js) con comandos de compilación por servicio (compilando primero `@elite-retail/compartido`), enrutamiento público `/api/v1/(.*)` → `api` y `/(.*)` → `web`, y *service binding* `API_INTERNAL_URL` en `web` hacia `api`.
+- Actualizado `aplicaciones/api/src/main.ts` para respetar `process.env.PORT` inyectado por Vercel y `vercel dev`.
+- Actualizado `aplicaciones/web/next.config.ts` para desactivar el proxy local `127.0.0.1:4000` cuando se ejecuta en Vercel (`process.env.VERCEL`), delegando el enrutamiento `/api/v1/(.*)` a `vercel.json`.
+- Actualizado `aplicaciones/web/src/servicios/api-bi.servicio.ts` con `resolverUrlApi()` usando el binding `process.env.API_INTERNAL_URL` en tiempo de ejecución del servidor y rutas relativas `/api/v1` en el navegador.

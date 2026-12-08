@@ -16,9 +16,9 @@ async function iniciarServidor(): Promise<void> {
     allowedHeaders: ['Content-Type', 'Accept'],
   });
 
-  const puerto = Number(process.env.PUERTO_API ?? 4000);
+  const puerto = Number(process.env.PORT ?? process.env.PUERTO_API ?? 4000);
   await app.listen(puerto, '0.0.0.0');
-  console.log(`API BI Elite Retail escuchando en http://localhost:${puerto}/api/v1`);
+  console.log(`API Elite Retail escuchando en puerto ${puerto} (/api/v1)`);
 }
 
 iniciarServidor();

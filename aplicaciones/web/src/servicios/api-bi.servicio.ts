@@ -26,6 +26,21 @@ import {
 
 const BASE_API = '/api/v1';
 
+/**
+ * Resuelve la URL de destino respetando el entorno:
+ * - En navegador: ruta relativa `/api/v1/...` (resuelta por los rewrites raíz de vercel.json o proxy local).
+ * - En servidor (Funciones / Server Components): usa el service binding `API_INTERNAL_URL` inyectado por Vercel.
+ */
+function resolverUrlApi(ruta: string): string {
+  const rutaNormalizada = `${BASE_API}${ruta.startsWith('/') ? ruta : `/${ruta}`}`;
+  if (typeof window !== 'undefined') {
+    return rutaNormalizada;
+  }
+  const baseInterna =
+    process.env.API_INTERNAL_URL ?? process.env.URL_API_INTERNA ?? 'http://127.0.0.1:4000';
+  return new URL(rutaNormalizada, baseInterna).toString();
+}
+
 function construirQuery(params: Record<string, string | number | boolean | undefined>): string {
   const sp = new URLSearchParams();
   for (const [clave, valor] of Object.entries(params)) {
@@ -38,7 +53,7 @@ function construirQuery(params: Record<string, string | number | boolean | undef
 }
 
 async function solicitarJson<T>(ruta: string, opciones?: RequestInit): Promise<T> {
-  const respuesta = await fetch(`${BASE_API}${ruta}`, {
+  const respuesta = await fetch(resolverUrlApi(ruta), {
     ...opciones,
     headers: {
       'Content-Type': 'application/json',

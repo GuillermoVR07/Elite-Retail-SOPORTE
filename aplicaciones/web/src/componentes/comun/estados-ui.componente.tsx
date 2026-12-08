@@ -41,7 +41,7 @@ export function EstadoError({
             No se pudieron cargar los datos del servidor BI
           </h2>
           <p className="mt-1 text-sm text-red-800">
-            {mensaje}. Verifica que la API de NestJS esté en ejecución en el puerto 4000.
+            {mensaje}. Verifica que el servicio API esté disponible e intenta nuevamente.
           </p>
         </div>
       </div>

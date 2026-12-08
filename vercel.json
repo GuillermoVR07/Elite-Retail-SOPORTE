@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "api": {
+      "root": "aplicaciones/api",
+      "framework": "nestjs",
+      "buildCommand": "pnpm --filter @elite-retail/compartido build && pnpm --filter @elite-retail/api build"
+    },
+    "web": {
+      "root": "aplicaciones/web",
+      "framework": "nextjs",
+      "buildCommand": "pnpm --filter @elite-retail/compartido build && pnpm --filter @elite-retail/web build",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api",
+          "format": "url",
+          "env": "API_INTERNAL_URL"
+        }
+      ]
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/v1/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
+}
