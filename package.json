@@ -1,0 +1,20 @@
+{
+  "name": "elite-retail-soporte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema Web de Inteligencia de Negocios y Soporte para la Toma de Decisiones - Elite Retail",
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "etl": "pnpm --filter @elite-retail/api etl",
+    "dev": "pnpm --parallel --filter @elite-retail/api --filter @elite-retail/web dev",
+    "dev:api": "pnpm --filter @elite-retail/api dev",
+    "dev:web": "pnpm --filter @elite-retail/web dev",
+    "build": "pnpm --filter @elite-retail/compartido build && pnpm --filter @elite-retail/api build && pnpm --filter @elite-retail/web build",
+    "verificacion:tipos": "pnpm --filter @elite-retail/compartido verificacion:tipos && pnpm --filter @elite-retail/api verificacion:tipos && pnpm --filter @elite-retail/web verificacion:tipos",
+    "lint": "pnpm --filter @elite-retail/compartido lint && pnpm --filter @elite-retail/api lint && pnpm --filter @elite-retail/web lint",
+    "test": "pnpm --filter @elite-retail/api test"
+  }
+}

@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-x: none;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #faf8f5;
+    color: #1c1917;
+    overscroll-behavior-x: none;
+    overflow-x: clip;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background-color: #ffedd5;
+    color: #7c2d12;
+  }
+
+  button,
+  a,
+  [role='button'],
+  select,
+  input[type='range'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  a {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid #c2410c;
+    outline-offset: 2px;
+  }
+
+  /* Evita zoom involuntario en Safari iOS y navegadores táctiles al enfocar campos */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.cifra-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Permite scroll horizontal suave en tablas sin bloquear jamás el scroll vertical de la página (PC y móvil) */
+.panel-scroll {
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+/* Asegura que deslizar el dedo sobre gráficos Recharts en Android/iOS siempre permita bajar/subir la página */
+.recharts-wrapper,
+.recharts-surface {
+  touch-action: pan-y;
+}
+
+.safe-area-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Barra de desplazamiento cálida y discreta */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f5f4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d6d3d1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a29e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

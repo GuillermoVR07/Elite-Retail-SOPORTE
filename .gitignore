@@ -1,0 +1,83 @@
+# ==============================================================================
+# .gitignore — Elite Retail (Monorepo Next.js + NestJS + SQLite DW)
+# ==============================================================================
+
+# Dependencias y gestores de paquetes
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+.pnp.*
+
+# Artefactos de compilación (TypeScript, NestJS, Next.js)
+dist/
+build/
+.next/
+out/
+.turbo/
+.cache/
+*.tsbuildinfo
+next-env.d.ts
+
+# Pruebas y cobertura
+coverage/
+.vitest/
+test-results/
+playwright-report/
+
+# Base de datos SQLite generada por ETL (>200 MB, supera el límite de 100 MB de GitHub)
+# Se regenera automáticamente ejecutando: pnpm etl
+datos/*.sqlite
+datos/*.sqlite-wal
+datos/*.sqlite-shm
+datos/*.db
+datos/*.db-*
+
+# Logs locales y estado de scripts de servidor
+.logs-servidor/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variables de entorno y secretos (nunca subir a GitHub)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Archivos temporales de Microsoft Office (cuando se abre el .docx o reportes Excel)
+~$*.docx
+~$*.xlsx
+~$*.pptx
+*.tmp
+*.temp
+*.bak
+
+# Archivos del Sistema Operativo (Windows, macOS, Linux)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+*~
+
+# Nota sobre dataset/:
+# sales_raw_oltp.csv pesa ~63 MB (permitido por GitHub <100 MB, aunque emite advertencia >50 MB).
+# Se mantiene incluido para poder ejecutar `pnpm etl` tras clonar. Si deseas excluirlo, descomenta:
+# dataset/*.csv
